@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#f5effb">
+<title>Nhà Tí Hon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Xây và trang trí một ngôi nhà tí hon theo tỉ lệ thật.">
+<link rel="stylesheet" href="studio.css">
+
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo" aria-hidden="true">⌂</div><strong>Nhà Tí Hon</strong></div>
+ <div class="header-actions"><span class="save-state" id="saveState" role="status"></span><button id="transfer">Sao lưu &amp; nhập</button><button id="newHouse">Nhà mới</button><button id="save" class="action-primary">Lưu nhà</button></div>
+</header>
+<div class="shell">
+<section class="masthead" aria-labelledby="title">
+ <div class="masthead-copy"><h1 id="title">Nhà Tí Hon</h1><p>Xây và trang trí nhà theo tỉ lệ thật</p></div>
+</section>
+<main>
+ <aside class="sidebar" aria-label="Danh mục đồ xây dựng">
+  <div class="sidebar-top"><div class="sidebar-title"><h2>Kho đồ</h2><span id="catalogCount"></span></div><div class="tabs" id="tabs" aria-label="Danh mục">
+   <button data-tab="build">Xây dựng</button><button data-tab="openings">Cửa</button><button data-tab="furniture">Nội thất</button><button data-tab="decor">Trang trí</button>
+  </div>
+  <input type="search" id="catalogSearch" class="catalog-search" placeholder="Tìm trong kho đồ" aria-label="Tìm trong kho đồ">
+  <div class="filter" id="filter">
+   <label>Khu vực <span class="select-wrap"><select id="room"><option value="all">Tất cả</option><option value="living">Phòng khách</option><option value="bedroom">Phòng ngủ</option><option value="kitchen">Bếp &amp; ăn</option><option value="bath">Phòng tắm</option><option value="office">Làm việc</option><option value="outdoor">Ngoài trời</option></select></span></label>
+   <label>Phong cách <span class="select-wrap"><select id="style"><option value="nordic">Bắc Âu</option><option value="japandi">Japandi</option><option value="pastel">Pastel</option></select></span></label>
+  </div></div>
+  <div class="catalog" id="catalog"></div>
+  <div class="sidebar-foot">Kéo đồ vào nhà hoặc bấm để chọn rồi đặt. Đồ nhỏ đặt được trên mặt bàn, kệ và giường.</div>
+ </aside>
+ <section class="studio" aria-label="Khu vực xây nhà">
+  <div class="studio-bar">
+   <div class="button-row" id="tools">
+    <button id="select" title="Chọn đồ (V)">Chọn</button><button id="erase" title="Xóa đồ, nền hoặc tường (E)">Xóa</button><button id="rotateItem" title="Xoay món đồ 90° (R)">Xoay đồ</button><button id="undo" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác">↶</button><button id="redo" title="Làm lại (Ctrl+Shift+Z)" aria-label="Làm lại">↷</button>
+   </div>
+   <div class="view-controls"><button id="view2d">2D</button><button id="view3d">3D</button><button id="orbit" title="Xoay nhanh 30° (Q)">Xoay 30°</button><button id="pan" class="camera-mode" title="Kéo để di chuyển khung nhìn">Kéo khung</button><button id="walls" title="Đổi chế độ hiển thị tường">Tường cắt</button></div>
+  </div>
+  <div class="viewport" id="viewport">
+   <canvas id="scene" tabindex="0" aria-label="Bản vẽ nhà tương tác"></canvas>
+   <div class="overlay"><span id="viewLabel"></span><span>1 ô = 1 m² · Người cao 1,60 m</span><span id="gestureLabel"></span></div>
+   <div class="zoom" aria-label="Thu phóng"><button id="zoomOut" aria-label="Thu nhỏ">−</button><button id="fit" title="Căn lại khung và thu phóng">100%</button><button id="zoomIn" aria-label="Phóng to">+</button></div>
+  </div>
+  <div class="studio-foot"><span id="hint" role="status"></span><span id="counts"></span></div>
+ </section>
+</main>
+</div>
+<dialog id="newDialog"><h2>Bắt đầu nhà mới?</h2><p>Nhà hiện tại sẽ được thay bằng một khu đất trống.</p><form method="dialog"><button value="cancel" autofocus>Quay lại</button><button value="new" class="action-primary">Tạo nhà mới</button></form></dialog>
+<dialog id="transferDialog" aria-labelledby="transferTitle">
+ <h2 id="transferTitle">Sao lưu &amp; nhập nhà</h2>
+ <p>Tải bản sao để giữ một bản riêng, hoặc nhập tệp hay mã sao lưu để mở lại một ngôi nhà.</p>
+ <button type="button" id="downloadSave">Tải bản sao của nhà này</button>
+ <div class="transfer-fields">
+  <label for="saveFile">Chọn tệp sao lưu</label>
+  <input type="file" id="saveFile" accept=".json,application/json">
+  <label for="saveText">Hoặc dán mã sao lưu</label>
+  <textarea id="saveText" spellcheck="false" aria-describedby="transferStatus"></textarea>
+  <div class="transfer-status" id="transferStatus" role="status"></div>
+ </div>
+ <div class="dialog-actions"><button type="button" id="closeTransfer">Đóng</button><button type="button" id="importSave" class="action-primary">Nhập và thay nhà hiện tại</button></div>
+</dialog>
+<script src="catalog-extras.js" defer></script>
+<script src="extra-models.js" defer></script>
+<script src="game.js" defer></script>
+</body>
+</html>
