@@ -690,7 +690,26 @@ function cylinder(context,p,item,x,y,z,r,h,color,faces=null) {
   if(faces) faces.push(top);
 }
 
-function drawItem(context,p,item,faces=[]) {
+const meshHitContext=(()=>{
+  const gradient={addColorStop(){}};
+  const noop=()=>{};
+  return {
+    beginPath:noop,moveTo:noop,lineTo:noop,closePath:noop,fill:noop,stroke:noop,
+    ellipse:noop,save:noop,restore:noop,
+    createLinearGradient:()=>gradient,createRadialGradient:()=>gradient
+  };
+})();
+
+function drawItem(context,p,item,faces=[]){
+  const theme=styles[item.style]||styles.nordic;
+  if(typeof blenderFurniture!=='undefined' && blenderFurniture.draw(context,p,item,spec[item.id],theme,transform)){
+    if(context===ctx) drawItemCanvas(meshHitContext,p,item,faces);
+    return faces;
+  }
+  return drawItemCanvas(context,p,item,faces);
+}
+
+function drawItemCanvas(context,p,item,faces) {
   const theme=styles[item.style]||styles.nordic;
   const {w,d,h,color,model}=spec[item.id];
   const b=(...args)=>box(context,p,item,...args,null,faces);
