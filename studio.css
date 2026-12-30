@@ -59,3 +59,14 @@ dialog h2{margin:0 0 10px}dialog p{line-height:1.5;margin:0 0 14px}.transfer-fie
 .catalog-search{display:block;width:100%;margin-top:9px;border:1px solid var(--line);border-radius:10px;padding:8px 9px;background:#fff}
 .catalog-empty{grid-column:1/-1;color:var(--muted);font-size:14px;margin:10px 2px 3px}
 .tabs button{font-size:13px}
+
+#houseLabel{font-weight:650;max-width:min(46vw,250px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved-houses{max-height:min(54vh,420px);overflow:auto;display:grid;gap:8px;margin:0 0 10px}
+.saved-house{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.saved-house strong,.saved-house small{display:block;overflow-wrap:anywhere}
+.saved-house small{margin-top:4px;color:var(--muted)}
+.saved-house-actions{display:flex;gap:5px;flex-shrink:0}
+.saved-house-actions button{padding:7px 8px;font-size:13px}
+#houseNameForm{display:grid;gap:8px;justify-content:stretch}
+#houseNameInput{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
+@media(max-width:420px){header{flex-wrap:wrap}.header-actions{margin-left:auto}.saved-house{align-items:flex-start;flex-direction:column}}

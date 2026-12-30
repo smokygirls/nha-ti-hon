@@ -6,13 +6,13 @@
 <title>Nhà Tí Hon</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Xây và trang trí một ngôi nhà tí hon theo tỉ lệ thật.">
-<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="studio.css?v=houses-1">
 
 </head>
 <body>
 <header>
  <div class="brand"><div class="logo" aria-hidden="true">⌂</div><strong>Nhà Tí Hon</strong></div>
- <div class="header-actions"><span class="save-state" id="saveState" role="status"></span><button id="transfer">Sao lưu &amp; nhập</button><button id="newHouse">Nhà mới</button><button id="save" class="action-primary">Lưu nhà</button></div>
+ <div class="header-actions"><span class="save-state" id="saveState" role="status"></span><button id="savedHouses">Nhà đã lưu</button><button id="transfer">Sao lưu &amp; nhập</button><button id="newHouse">Nhà mới</button><button id="save" class="action-primary">Lưu nhà</button></div>
 </header>
 <div class="shell">
 <section class="masthead" aria-labelledby="title">
@@ -40,17 +40,31 @@
   </div>
   <div class="viewport" id="viewport">
    <canvas id="scene" tabindex="0" aria-label="Bản vẽ nhà tương tác"></canvas>
-   <div class="overlay"><span id="viewLabel"></span><span>1 ô = 1 m² · Người cao 1,60 m</span><span id="gestureLabel"></span></div>
+   <div class="overlay"><span id="houseLabel"></span><span id="viewLabel"></span><span>1 ô = 1 m² · Người cao 1,60 m</span><span id="gestureLabel"></span></div>
    <div class="zoom" aria-label="Thu phóng"><button id="zoomOut" aria-label="Thu nhỏ">−</button><button id="fit" title="Căn lại khung và thu phóng">100%</button><button id="zoomIn" aria-label="Phóng to">+</button></div>
   </div>
   <div class="studio-foot"><span id="hint" role="status"></span><span id="counts"></span></div>
  </section>
 </main>
 </div>
-<dialog id="newDialog"><h2>Bắt đầu nhà mới?</h2><p>Nhà hiện tại sẽ được thay bằng một khu đất trống.</p><form method="dialog"><button value="cancel" autofocus>Quay lại</button><button value="new" class="action-primary">Tạo nhà mới</button></form></dialog>
+<dialog id="housesDialog" aria-labelledby="housesTitle">
+ <h2 id="housesTitle">Nhà đã lưu</h2>
+ <div id="houseList" class="saved-houses"></div>
+ <p id="houseListStatus" class="transfer-status" role="status"></p>
+ <form method="dialog"><button autofocus>Đóng</button></form>
+</dialog>
+<dialog id="houseNameDialog" aria-labelledby="houseNameTitle">
+ <h2 id="houseNameTitle">Đặt tên nhà</h2>
+ <form id="houseNameForm">
+  <label for="houseNameInput">Tên nhà</label>
+  <input id="houseNameInput" type="text" maxlength="60" placeholder="Ví dụ: Căn hộ lavender" autocomplete="off" required autofocus>
+  <p id="houseNameStatus" class="transfer-status" role="status"></p>
+  <div class="dialog-actions"><button id="cancelHouseName" type="button">Quay lại</button><button class="action-primary">Lưu tên</button></div>
+ </form>
+</dialog>
 <dialog id="transferDialog" aria-labelledby="transferTitle">
  <h2 id="transferTitle">Sao lưu &amp; nhập nhà</h2>
- <p>Tải bản sao để giữ một bản riêng, hoặc nhập tệp hay mã sao lưu để mở lại một ngôi nhà.</p>
+ <p>Tải bản sao để giữ một bản riêng, hoặc nhập tệp hay mã sao lưu để thêm một nhà vào danh sách.</p>
  <button type="button" id="downloadSave">Tải bản sao của nhà này</button>
  <div class="transfer-fields">
   <label for="saveFile">Chọn tệp sao lưu</label>
@@ -59,10 +73,10 @@
   <textarea id="saveText" spellcheck="false" aria-describedby="transferStatus"></textarea>
   <div class="transfer-status" id="transferStatus" role="status"></div>
  </div>
- <div class="dialog-actions"><button type="button" id="closeTransfer">Đóng</button><button type="button" id="importSave" class="action-primary">Nhập và thay nhà hiện tại</button></div>
+ <div class="dialog-actions"><button type="button" id="closeTransfer">Đóng</button><button type="button" id="importSave" class="action-primary">Nhập nhà vào danh sách</button></div>
 </dialog>
 <script src="catalog-extras.js" defer></script>
 <script src="extra-models.js" defer></script>
-<script src="game.js" defer></script>
+<script src="game.js?v=houses-1" defer></script>
 </body>
 </html>

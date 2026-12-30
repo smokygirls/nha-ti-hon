@@ -3,6 +3,7 @@
 const N = 12;
 const WALL_HEIGHT = 2.65;
 const SAVE_KEY = 'nha-ti-hon.house.v1';
+const HOMES_KEY = 'nha-ti-hon.collection.v1';
 const $ = id => document.getElementById(id);
 const canvas = $('scene');
 const ctx = canvas.getContext('2d');
@@ -124,7 +125,6 @@ let redo = [];
 let hits = [];
 let W = 0, H = 0;
 let info = '';
-let storeAvailable = true;
 let renderFrame=0;
 let cameraSave=0;
 let orbitFrame=0;
@@ -171,20 +171,159 @@ function example() {
   return state;
 }
 
-function readSaved() {
-  try {
-    const data=normalizeSave(JSON.parse(localStorage.getItem(SAVE_KEY)));
-    if(data){
-      camera=data.camera;
-      return data.house;
-    }
-  }catch{
-    try { localStorage.getItem(SAVE_KEY); } catch { storeAvailable=false; }
-  }
-  return example();
+function readHomeShelf(){
+  const saved=JSON.parse(localStorage.getItem(HOMES_KEY));
+  return saved?.version===1 && Array.isArray(saved.records) ? saved : null;
 }
 
-let house = readSaved();
+function homeName(value){
+  return typeof value==='string' ? value.trim().slice(0,60) : '';
+}
+
+function makeHome(design,cameraState,name=''){
+  return {id:crypto.randomUUID(),name,edited:false,updatedAt:Date.now(),house:design,camera:cameraState};
+}
+
+function restoreHome(record){
+  if(!record || typeof record.id!=='string') return null;
+  const data=normalizeSave({version:1,house:record.house,camera:record.camera});
+  if(!data) return null;
+  return {...data,id:record.id,name:homeName(record.name),edited:record.edited===true,
+    updatedAt:Number.isFinite(record.updatedAt)?record.updatedAt:0};
+}
+
+function readHomes(){
+  try{
+    const shelf=readHomeShelf();
+    const records=shelf?.records??[];
+    const active=restoreHome(records.find(record=>record?.id===shelf.activeId))??
+      records.map(restoreHome).find(Boolean);
+    if(active) return {active,records};
+  }catch{}
+  try{
+    const data=normalizeSave(JSON.parse(localStorage.getItem(SAVE_KEY)));
+    if(data){
+      const active=makeHome(data.house,data.camera,'Nhà từ bản cũ');
+      return {active,records:[active]};
+    }
+  }catch{}
+  return {active:makeHome(example(),fitRoom()),records:[]};
+}
+
+const homeShelf=readHomes();
+let activeHome=homeShelf.active;
+let homeRecords=homeShelf.records;
+let house=activeHome.house;
+camera=activeHome.camera;
+let nameTarget=null;
+
+function latestHomes(){
+  try { return readHomeShelf()?.records??homeRecords; }
+  catch { return homeRecords; }
+}
+
+function persistHomes(activeId,updates){
+  try{
+    const merged=new Map([...latestHomes(),...updates].filter(Boolean).map(record=>[record.id,record]));
+    const records=[...merged.values()].filter(record=>record.id===activeId||record.name||record.edited);
+    localStorage.setItem(HOMES_KEY,JSON.stringify({version:1,activeId,records}));
+    homeRecords=records;
+    $('saveState').textContent='Đã lưu trên trình duyệt';
+    return true;
+  }catch{
+    $('saveState').textContent='Chưa lưu được';
+    return false;
+  }
+}
+
+function save(edited=false){
+  const previous=latestHomes().find(record=>record?.id===activeHome.id);
+  activeHome={...activeHome,name:previous?.name??activeHome.name,edited:activeHome.edited||edited,
+    updatedAt:edited?Date.now():activeHome.updatedAt,house,camera};
+  return persistHomes(activeHome.id,[activeHome]);
+}
+
+function openHouseName(record){
+  nameTarget=record.id;
+  $('houseNameInput').value=record.name;
+  $('houseNameStatus').textContent='';
+  $('houseNameDialog').showModal();
+  $('houseNameInput').select();
+}
+
+function requestHouseSave(){
+  if(!activeHome.name) return openHouseName(activeHome);
+  if(save()) message('Đã lưu '+activeHome.name+'.');
+  else message('Không lưu được. Kiểm tra dung lượng trình duyệt hoặc tải bản sao.');
+}
+
+function showHouseList(){
+  const records=latestHomes().filter(record=>record?.name||record?.edited)
+    .sort((first,second)=>second.updatedAt-first.updatedAt);
+  const list=$('houseList');
+  list.replaceChildren();
+  $('houseListStatus').textContent='';
+  if(!records.length){
+    const emptyState=document.createElement('p');
+    emptyState.textContent='Chưa có nhà trong danh sách. Bấm Lưu nhà để đặt tên cho căn đang xây.';
+    list.append(emptyState);
+    return;
+  }
+  for(const record of records){
+    const row=document.createElement('div');
+    row.className='saved-house';
+    const details=document.createElement('div');
+    const title=document.createElement('strong');
+    title.textContent=record.name||'Nhà chưa đặt tên';
+    const summary=document.createElement('small');
+    const size=Object.keys(record.house?.floors??{}).length;
+    const items=record.house?.items?.length??0;
+    const current=record.id===activeHome.id;
+    summary.textContent=(current?'Đang mở · ':'')+size+' m² sàn · '+items+' món';
+    details.append(title,summary);
+    const actions=document.createElement('div');
+    actions.className='saved-house-actions';
+    const rename=document.createElement('button');
+    rename.type='button';
+    rename.textContent='Đổi tên';
+    rename.setAttribute('aria-label','Đổi tên '+title.textContent);
+    rename.onclick=()=>openHouseName(record);
+    const open=document.createElement('button');
+    open.type='button';
+    open.textContent=current?'Xây tiếp':'Mở nhà';
+    open.setAttribute('aria-label',current?'Xây tiếp '+title.textContent:'Mở '+title.textContent);
+    open.onclick=()=>{
+      if(current) return $('housesDialog').close();
+      const target=restoreHome(latestHomes().find(item=>item?.id===record.id));
+      if(target && switchHome(target,'Đã mở '+title.textContent+'.')) $('housesDialog').close();
+      else $('houseListStatus').textContent='Không mở được nhà. Kiểm tra dung lượng trình duyệt.';
+    };
+    actions.append(rename,open);
+    row.append(details,actions);
+    list.append(row);
+  }
+}
+
+function switchHome(next,description){
+  const previous=latestHomes().find(record=>record?.id===activeHome.id);
+  const outgoing={...activeHome,name:previous?.name??activeHome.name,house,camera};
+  if(!persistHomes(next.id,[outgoing,next])) return false;
+  stopOrbit();
+  clearTimeout(cameraSave);
+  cameraSave=0;
+  activeHome=next;
+  house=next.house;
+  camera=next.camera;
+  undo=[];
+  redo=[];
+  gesture=null;
+  catalogDrag=null;
+  floorStart=null;
+  wallStart=null;
+  pickTool({type:'select'});
+  message(description);
+  return true;
+}
 
 function normalizeSave(input) {
   const source=input?.house;
@@ -234,7 +373,7 @@ function normalizeSave(input) {
 }
 
 function downloadSave(){
-  const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,house,camera})],{type:'application/json'}));
+  const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,name:activeHome.name,house,camera})],{type:'application/json'}));
   const link=document.createElement('a');
   link.href=url;
   link.download='nha-ti-hon-sao-luu.json';
@@ -244,25 +383,12 @@ function downloadSave(){
   setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
 
-function save(manual=false) {
-  try{
-    localStorage.setItem(SAVE_KEY,JSON.stringify({version:1,house,camera}));
-    storeAvailable=true;
-    $('saveState').textContent = 'Đã lưu trên trình duyệt';
-    if(manual) message('Đã lưu nhà. Lần sau mở lại bằng trình duyệt này để xây tiếp.');
-  }catch{
-    storeAvailable=false;
-    $('saveState').textContent = 'Chưa lưu được';
-    if(manual) message('Trình duyệt đang chặn lưu dữ liệu cho trang này.');
-  }
-}
-
 function change(action,description) {
   undo.push(clone(house));
   if(undo.length>70) undo.shift();
   redo = [];
   action();
-  save();
+  save(true);
   message(description);
 }
 
@@ -272,7 +398,7 @@ function restore(from,to,description) {
   house=from.pop();
   selected=null;
   hover=null;
-  save();
+  save(true);
   message(description);
 }
 
@@ -1457,6 +1583,7 @@ function updateControls(chosen) {
   $('fit').textContent=Math.round(camera.zoom*100)+'%';
   $('zoomIn').disabled=camera.zoom>=3;
   $('zoomOut').disabled=camera.zoom<=.5;
+  $('houseLabel').textContent=activeHome.name||'Nhà chưa đặt tên';
   $('viewLabel').textContent=camera.view==='2d'?'2D · Mặt bằng':
     '3D · Xoay '+(Math.round(camera.angle*90)%360)+'° · Nghiêng '+Math.round(camera.pitch*180/Math.PI)+'°';
   $('gestureLabel').textContent=camera.view==='3d'?'Kéo chuột phải để xoay · Cuộn để zoom':
@@ -1792,7 +1919,36 @@ $('erase').onclick=()=>pickTool({type:'erase'});
 $('rotateItem').onclick=rotateItem;
 $('undo').onclick=()=>restore(undo,redo,'Đã hoàn tác.');
 $('redo').onclick=()=>restore(redo,undo,'Đã làm lại.');
-$('save').onclick=()=>save(true);
+$('save').onclick=requestHouseSave;
+$('savedHouses').onclick=()=>{
+  showHouseList();
+  $('housesDialog').showModal();
+};
+$('cancelHouseName').onclick=()=>$('houseNameDialog').close();
+$('houseNameForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const name=homeName($('houseNameInput').value);
+  const status=$('houseNameStatus');
+  if(!name){
+    status.textContent='Nhập tên nhà trước khi lưu.';
+    return;
+  }
+  const record=nameTarget===activeHome.id?{...activeHome,house,camera}:
+    latestHomes().find(item=>item?.id===nameTarget);
+  if(!record){
+    status.textContent='Không tìm thấy nhà này.';
+    return;
+  }
+  const renamed={...record,name,updatedAt:Date.now()};
+  if(!persistHomes(activeHome.id,[renamed])){
+    status.textContent='Không lưu được. Kiểm tra dung lượng trình duyệt.';
+    return;
+  }
+  if(nameTarget===activeHome.id) activeHome=renamed;
+  $('houseNameDialog').close();
+  if($('housesDialog').open) showHouseList();
+  message('Đã lưu '+name+'.');
+});
 $('transfer').onclick=()=>{
   $('transferStatus').textContent='';
   $('saveFile').value='';
@@ -1815,37 +1971,36 @@ $('saveFile').onchange=async()=>{
 $('importSave').onclick=()=>{
   const status=$('transferStatus');
   let data;
+  let name;
   try{
     const value=$('saveText').value.trim();
-    if(value.length<=1500000) data=normalizeSave(JSON.parse(value));
+    if(value.length<=1500000){
+      const backup=JSON.parse(value);
+      data=normalizeSave(backup);
+      name=homeName(backup?.name)||'Nhà nhập';
+    }
   }catch{}
   if(!data){
     status.textContent='Mã hoặc tệp sao lưu không hợp lệ.';
     return;
   }
-  stopOrbit();
-  selected=null;
-  hover=null;
-  change(()=>{house=data.house;camera=data.camera;},'Đã nhập nhà và lưu trên trình duyệt này.');
-  $('transferDialog').close();
+  if(switchHome(makeHome(data.house,data.camera,name),'Đã nhập '+name+' vào danh sách.')){
+    $('transferDialog').close();
+  }else status.textContent='Không nhập được. Kiểm tra dung lượng trình duyệt.';
 };
 addEventListener('pagehide',()=>{
   if(cameraSave||orbitFrame) save();
 });
 $('newHouse').onclick=()=>{
-  $('newDialog').returnValue='cancel';
-  $('newDialog').showModal();
-};
-$('newDialog').addEventListener('close',()=>{
-  if($('newDialog').returnValue==='new'){
-    selected=null;
-    hover=null;
-    change(()=>{house=empty();},'Đã tạo khu đất trống.');
-    tab='build';
-    $('catalogSearch').value='';
-    pickTool({type:'floor',id:'oak'});
+  const next=makeHome(empty(),fitRoom());
+  if(!switchHome(next,'Đã tạo khu đất trống. Bấm Lưu nhà để đặt tên.')){
+    return message('Không thể tạo nhà mới vì trình duyệt chưa lưu được nhà hiện tại.');
   }
-});
+  tab='build';
+  $('catalogSearch').value='';
+  pickTool({type:'floor',id:'oak'});
+  message('Đã tạo khu đất trống. Bấm Lưu nhà để đặt tên.');
+};
 $('tabs').addEventListener('click',event=>{
   const key=event.target.closest('button')?.dataset.tab;
   if(key){
@@ -1864,7 +2019,7 @@ $('room').onchange=$('style').onchange=()=>{
   $('catalog').scrollTop=0;
 };
 addEventListener('keydown',event=>{
-  if($('newDialog').open || $('transferDialog').open || event.target.matches('input,select,textarea')) return;
+  if(document.querySelector('dialog[open]') || event.target.matches('input,select,textarea')) return;
   const key=event.key.toLowerCase();
   if(event.ctrlKey||event.metaKey){
     if(key==='z'||key==='y'){
@@ -1874,7 +2029,7 @@ addEventListener('keydown',event=>{
     }
     if(key==='s'){
       event.preventDefault();
-      save(true);
+      requestHouseSave();
     }
     return;
   }
@@ -1896,6 +2051,5 @@ new ResizeObserver(()=>{
   render();
 }).observe(viewport);
 drawCatalog();
-if(storeAvailable) save();
-else $('saveState').textContent='Chưa lưu được';
+save();
 
