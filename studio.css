@@ -1,4 +1,6 @@
-:root{color-scheme:light;--ink:#2d2945;--muted:#645b77;--violet:#6b489a;--deep:#4b316f;--lilac:#efe6fb;--line:#e6dbf0;--paper:#fffcff;--outer:#f5effb;--stage:#eee9f9;font-family:"Aptos",system-ui,sans-serif}
+@font-face{font-family:"Noto Mini";src:url("noto-vi-regular.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Mini";src:url("noto-vi-bold.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
+:root{color-scheme:light;--ink:#2d2945;--muted:#645b77;--violet:#6b489a;--deep:#4b316f;--lilac:#efe6fb;--line:#e6dbf0;--paper:#fffcff;--outer:#f5effb;--stage:#eee9f9;font-family:"Noto Mini",Arial,system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 78% 4%,#dfd9f8 0,transparent 43%),var(--outer)}
 button,input,select,textarea{font:inherit;color:inherit}
 button,select,.text-link,.chip{border-radius:11px}
@@ -9,21 +11,21 @@ button[aria-pressed=true],.action-primary{background:var(--violet);border-color:
 header{max-width:1720px;margin:auto;min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px clamp(16px,3vw,45px)}
 .brand,.header-actions,.button-row,.view-controls,.zoom,.tabs,.sidebar-title,.dialog-actions{display:flex;align-items:center;gap:8px}
 .brand{gap:12px}.logo{width:43px;height:43px;display:grid;place-items:center;border-radius:14px 14px 14px 6px;background:#eee3fb;color:#714a99;border:1px solid #dfd0f0;font-size:28px;box-shadow:0 3px 10px #6a409b13}
-.brand strong{font:700 21px/1 Georgia,serif;color:#563773;white-space:nowrap}
+.brand strong{font:700 21px/1 "Noto Mini",Arial,sans-serif;color:#563773;white-space:nowrap}
 .header-actions{flex-wrap:wrap;justify-content:flex-end}
 .save-state{font-size:13px;color:var(--muted);padding-inline:3px}
 .shell{max-width:1720px;margin:auto;padding:0 clamp(16px,3vw,45px) 25px}
 .masthead{height:159px;display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;border-radius:23px;border:1px solid #fdfaff;margin-bottom:15px;background:#e9def8;box-shadow:0 8px 27px #593a9020}
-.masthead::before{content:"";position:absolute;inset:0;z-index:-2;background:url("masthead.webp") center 50%/cover no-repeat}
+.masthead::before{content:"";position:absolute;inset:0;z-index:-2;background:url("fairytale-cover.webp") center 54%/cover no-repeat}
 .masthead::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#eee5fa 1%,#ece0faee 30%,#e8dbf44a 63%,transparent 84%)}
 .masthead-copy{padding:10px clamp(22px,4vw,58px)}
-.masthead h1{font:700 clamp(38px,5.1vw,68px)/.99 Georgia,serif;letter-spacing:-.075em;margin:0 0 9px;color:#482e64}
+.masthead h1{font:700 clamp(38px,5.1vw,68px)/.99 "Noto Mini",Arial,sans-serif;letter-spacing:-.055em;margin:0 0 9px;color:#482e64}
 .masthead p{font-size:15px;margin:0;color:#59436f;font-weight:550}
 main{display:grid;grid-template-columns:minmax(255px,294px) minmax(0,1fr);gap:14px;align-items:stretch}
 .sidebar,.studio{border:1px solid #e5dcec;border-radius:19px;background:var(--paper);overflow:hidden;box-shadow:0 8px 23px #5d427416}
 .sidebar{display:flex;flex-direction:column;height:clamp(520px,calc(100dvh - 272px),840px)}
 .sidebar-top{padding:17px 14px 13px}.sidebar-title{justify-content:space-between;align-items:baseline}
-h2{font:700 26px Georgia,serif;letter-spacing:-.045em;margin:0 0 12px;color:#4d345f}
+h2{font:700 26px "Noto Mini",Arial,sans-serif;letter-spacing:-.045em;margin:0 0 12px;color:#4d345f}
 .sidebar-title span{font-size:13px;color:var(--muted)}
 .tabs{background:#f4eef9;padding:4px;border-radius:11px;gap:3px}.tabs button{border:0;background:transparent;padding:9px 5px;flex:1;font-size:14px;white-space:nowrap}
 .tabs button[aria-pressed=true]{background:#fff;color:var(--deep);box-shadow:0 1px 5px #55246b20;font-weight:700}
@@ -70,3 +72,5 @@ dialog h2{margin:0 0 10px}dialog p{line-height:1.5;margin:0 0 14px}.transfer-fie
 #houseNameForm{display:grid;gap:8px;justify-content:stretch}
 #houseNameInput{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
 @media(max-width:420px){header{flex-wrap:wrap}.header-actions{margin-left:auto}.saved-house{align-items:flex-start;flex-direction:column}}
+
+@media(max-width:730px){.masthead h1{font-size:clamp(28px,7.6vw,38px)}}

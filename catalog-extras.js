@@ -63,3 +63,49 @@ const extraDecor = {
   roundRug:{name:'Thảm tròn dệt',w:1.48,d:1.48,h:.025,rug:true,color:'#c7a9ca',model:'roundRug'},
   runner:{name:'Thảm dài hành lang',w:.76,d:2.05,h:.025,rug:true,color:'#b998ac',model:'runner'}
 };
+
+Object.assign(extraFurniture,{
+  canopyBed:{name:'Giường có màn',w:1.76,d:2.1,h:2.16,surface:.60,top:[.13,.6,1.50,1.36],rooms:['bedroom'],model:'canopyBed'},
+  daybed:{name:'Giường đọc sách',w:1.92,d:.85,h:.84,surface:.46,top:[.18,.25,1.56,.58],rooms:['living','bedroom'],model:'daybed'},
+  windowSeat:{name:'Bục ngồi bên cửa sổ',w:1.35,d:.64,h:.59,top:[.05,.05,1.25,.54],rooms:['living','bedroom'],model:'windowSeat'},
+  chaise:{name:'Ghế thư giãn bọc nhung',w:1.67,d:.78,h:.82,surface:.44,top:[.38,.15,1.24,.59],rooms:['living'],model:'chaise'},
+  coatRack:{name:'Giá treo áo đứng',w:.49,d:.49,h:1.75,rooms:['living','bedroom'],model:'coatRack'},
+  shoeRack:{name:'Kệ giày có ghế ngồi',w:.91,d:.41,h:.48,top:[.04,.025,.83,.36],rooms:['living'],model:'shoeRack'},
+  readingNook:{name:'Tủ sách kèm ghế đọc',w:1.55,d:.68,h:1.88,surface:.48,top:[.42,.18,.71,.47],rooms:['living','office'],model:'readingNook'},
+  teaTable:{name:'Bàn trà cánh hoa',w:.89,d:.89,h:.43,top:[.16,.16,.57,.57],rooms:['living'],model:'teaTable'},
+  gameTable:{name:'Bàn chơi cờ',w:.83,d:.83,h:.75,top:[.05,.05,.73,.73],rooms:['living','office'],model:'gameTable'},
+  bakery:{name:'Quầy bánh kính',w:1.18,d:.67,h:1.19,top:[.07,.05,1.04,.53],rooms:['kitchen'],model:'bakery'},
+  beverageFridge:{name:'Tủ nước mini',w:.59,d:.59,h:.89,top:[.02,.02,.55,.55],rooms:['kitchen','office'],model:'beverageFridge'},
+  roundIsland:{name:'Đảo bếp bo tròn',w:1.46,d:.77,h:.93,top:[.07,.07,1.32,.63],rooms:['kitchen'],model:'roundIsland'},
+  pedestalSink:{name:'Lavabo chân sứ',w:.58,d:.49,h:.99,rooms:['bath'],model:'pedestalSink'},
+  bathLadder:{name:'Thang treo khăn',w:.49,d:.32,h:1.49,rooms:['bath'],model:'bathLadder'},
+  sewing:{name:'Bàn máy may',w:.95,d:.56,h:1.07,rooms:['office'],model:'sewing'},
+  drafting:{name:'Bàn vẽ kỹ thuật',w:1.19,d:.71,h:1.18,rooms:['office'],model:'drafting'},
+  swing:{name:'Xích đu sân vườn',w:1.68,d:.93,h:1.95,rooms:['outdoor'],model:'swing'},
+  fountain:{name:'Đài phun nước nhỏ',w:.95,d:.95,h:.87,rooms:['outdoor'],model:'fountain'},
+  picnic:{name:'Bàn picnic',w:1.55,d:1.45,h:.76,top:[.05,.44,1.45,.57],rooms:['outdoor'],model:'picnic'},
+  birdhouse:{name:'Nhà chim trên trụ',w:.46,d:.46,h:1.52,rooms:['outdoor'],model:'birdhouse'}
+});
+
+Object.assign(extraDecor,{
+  roseDome:{name:'Hoa hồng trong lồng kính',w:.28,d:.28,h:.38,small:true,color:'#c35779',model:'roseDome'},
+  slipper:{name:'Giày thủy tinh trang trí',w:.22,d:.13,h:.13,small:true,color:'#a1ccdf',model:'slipper'},
+  lantern:{name:'Đèn lồng ánh vàng',w:.22,d:.22,h:.35,small:true,color:'#e6b366',model:'lantern'},
+  pumpkin:{name:'Bí ngô trang trí',w:.33,d:.32,h:.30,small:true,color:'#d99766',model:'pumpkin'},
+  castle:{name:'Lâu đài thu nhỏ',w:.33,d:.28,h:.44,small:true,color:'#b6a3d0',model:'castle'},
+  starPillow:{name:'Gối hình ngôi sao',w:.34,d:.34,h:.12,small:true,color:'#efd07d',model:'starPillow'},
+  duck:{name:'Vịt cao su',w:.15,d:.16,h:.15,small:true,color:'#e8b756',model:'duck'},
+  toyTrain:{name:'Tàu hỏa đồ chơi',w:.34,d:.14,h:.17,small:true,color:'#91b1a4',model:'toyTrain'},
+  vinyl:{name:'Máy phát đĩa than',w:.39,d:.32,h:.17,small:true,color:'#bf9b80',model:'vinyl'},
+  radio:{name:'Radio cổ điển',w:.31,d:.19,h:.24,small:true,color:'#caa0b7',model:'radio'},
+  globe:{name:'Quả địa cầu để bàn',w:.23,d:.22,h:.33,small:true,color:'#6da4bc',model:'globe'},
+  typewriter:{name:'Máy đánh chữ',w:.37,d:.33,h:.23,small:true,color:'#a9bbb3',model:'typewriter'},
+  cupcake:{name:'Đĩa bánh cupcake',w:.26,d:.26,h:.16,small:true,color:'#dcaabd',model:'cupcake'},
+  teaSet:{name:'Bộ ấm trà mini',w:.39,d:.28,h:.21,small:true,color:'#b6a9d2',model:'teaSet'},
+  bread:{name:'Giỏ bánh mì',w:.32,d:.23,h:.17,small:true,color:'#bd8b58',model:'bread'},
+  succulent:{name:'Sen đá trong chậu',w:.19,d:.19,h:.17,small:true,color:'#88a99b',model:'succulent'},
+  tissue:{name:'Hộp khăn giấy',w:.22,d:.13,h:.14,small:true,color:'#b39bc7',model:'tissue'},
+  coatBasket:{name:'Giỏ mây đựng chăn',w:.44,d:.39,h:.52,color:'#b7916c',model:'coatBasket'},
+  matArch:{name:'Thảm bán nguyệt',w:.91,d:.56,h:.023,rug:true,color:'#bfa2d0',model:'matArch'},
+  stepping:{name:'Bộ đá bước sân vườn',w:.86,d:1.23,h:.065,rug:true,color:'#b5a8a3',model:'stepping'}
+});

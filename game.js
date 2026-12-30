@@ -20,7 +20,11 @@ const floorTypes = {
   deck: { name:'Sàn gỗ ngoài trời', color:'#b88864', detail:'#895d47' },
   lawn: { name:'Thảm cỏ', color:'#acc18d', detail:'#809f73' },
   stone: { name:'Đá lát sân', color:'#c9c3c2', detail:'#a69a9f' },
-  mosaic: { name:'Gạch mosaic', color:'#b3c7d6', detail:'#829db1' }
+  mosaic: { name:'Gạch mosaic', color:'#b3c7d6', detail:'#829db1' },
+  violetMosaic: { name:'Gạch mosaic tím', color:'#d8c6ea', detail:'#a58bbf' },
+  roseChecker: { name:'Gạch bàn cờ hồng', color:'#f7e6eb', detail:'#cf9cae' },
+  pearlMarble: { name:'Đá vân ngọc trai', color:'#f6e9dc', detail:'#cba8a5' },
+  gardenPavers: { name:'Đá lát sân vườn', color:'#d3c7a9', detail:'#9d936f' }
 };
 const wallTypes = {
   plaster: { name:'Tường trắng', color:'#f5eee0' },
@@ -32,7 +36,9 @@ const wallTypes = {
   woodwall: { name:'Vách lam gỗ', color:'#bb987b', texture:'wood' },
   glasswall: { name:'Vách kính', color:'#a9c5d3', texture:'glass' },
   half: { name:'Tường thấp', color:'#d9c8b5', height:1.05 },
-  rail: { name:'Lan can gỗ', color:'#b58d73', height:1.05, texture:'rail' }
+  rail: { name:'Lan can gỗ', color:'#b58d73', height:1.05, texture:'rail' },
+  blueBrick: { name:'Tường gạch xanh khói', color:'#aebed1', texture:'brick' },
+  ivoryWood: { name:'Vách lam màu ngà', color:'#e7d9b9', texture:'wood' }
 };
 const openingTypes = {
   oakDoor:{name:'Cửa gỗ',kind:'door',w:.83,h:2.08,low:0,frame:'#9f765e',color:'#cfaa8b'},
@@ -376,7 +382,7 @@ function downloadSave(){
   const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,name:activeHome.name,house,camera})],{type:'application/json'}));
   const link=document.createElement('a');
   link.href=url;
-  link.download='nha-ti-hon-sao-luu.json';
+  link.download='mini-club-house-sao-luu.json';
   document.body.append(link);
   link.click();
   link.remove();
@@ -1030,7 +1036,7 @@ function drawThumbnail(canvas,entry) {
 function drawFloor(x,y,type){
   const tile=floorTypes[type];
   const shadeAlt=(x+y)%2===1;
-  const color=type==='checker'&&shadeAlt?tile.detail:tile.color;
+  const color=(type==='checker'||type==='roseChecker')&&shadeAlt?tile.detail:tile.color;
   polygon(ctx,tileCoords(x,y),color,tile.detail,.64);
   function mark(points,opacity=.63){
     ctx.save();
@@ -1056,7 +1062,7 @@ function drawFloor(x,y,type){
       }
       mark([[.5,0],[.5,1]]);
       break;
-    case 'marble':
+    case 'marble':case 'pearlMarble':
       mark([[0,.62],[.23,.56],[.41,.69],[.61,.34],[.87,.28],[1,.13]],.53);
       mark([[.42,.68],[.34,.91],[.31,1]],.31);
       break;
@@ -1067,12 +1073,12 @@ function drawFloor(x,y,type){
         mark([[a,b],[a+.031,b-.027],[a+.054,b+.012]],.68);
       }
       break;
-    case 'stone':
+    case 'stone':case 'gardenPavers':
       mark([[0,.5],[1,.5]]);
       mark([[.28,0],[.28,.5]]);
       mark([[.67,.5],[.67,1]]);
       break;
-    case 'mosaic':
+    case 'mosaic':case 'violetMosaic':
       for(const offset of [.25,.50,.75]){
         mark([[0,offset],[1,offset]],.47);
         mark([[offset,0],[offset,1]],.47);
